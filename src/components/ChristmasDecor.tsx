@@ -50,6 +50,12 @@ function Garland() {
 
 interface Flake { x: number; y: number; r: number; vy: number; vx: number; phase: number; o: number }
 
+// Neige légère, pensée pour tourner sans saccade sur les petits téléphones :
+// - un seul flocon flou pré-dessiné, recopié (drawImage) au lieu d'un flou par flocon ;
+// - vitesse basée sur le temps réel → même vitesse sur écran 60 Hz ou 120 Hz ;
+// - la barre d'adresse mobile qui apparaît/disparaît ne relance pas la neige ;
+// - moins de flocons sur petit écran ou appareil modeste ;
+// - pause quand l'onglet n'est pas visible.
 function Snow() {
   const ref = useRef<HTMLCanvasElement>(null);
 
@@ -59,64 +65,102 @@ function Snow() {
     const ctx = canvas.getContext('2d');
     if (!ctx) return;
 
-    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    let w = 0, h = 0, raf = 0;
-    let flakes: Flake[] = [];
-    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const reduce = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
+    const weak = (navigator.hardwareConcurrency || 4) <= 4;
+    const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
 
+    // Sprite : un flocon blanc au bord doux, dessiné une fois.
+    const SPRITE = 32;
+    const sprite = document.createElement('canvas');
+    sprite.width = sprite.height = SPRITE;
+    const sctx = sprite.getContext('2d');
+    if (!sctx) return;
+    const g = sctx.createRadialGradient(SPRITE / 2, SPRITE / 2, 0, SPRITE / 2, SPRITE / 2, SPRITE / 2);
+    g.addColorStop(0, 'rgba(255,255,255,1)');
+    g.addColorStop(0.35, 'rgba(255,255,255,0.9)');
+    g.addColorStop(1, 'rgba(210,190,255,0)');
+    sctx.fillStyle = g;
+    sctx.fillRect(0, 0, SPRITE, SPRITE);
+
+    let w = 0, h = 0, raf = 0, last = 0;
+    let flakes: Flake[] = [];
+
+    // Vitesses en pixels par seconde.
     const spawn = (y?: number): Flake => ({
       x: Math.random() * w,
       y: y ?? Math.random() * h,
-      r: 0.8 + Math.random() * 2.6,
-      vy: 0.35 + Math.random() * 0.9,
-      vx: -0.2 + Math.random() * 0.4,
+      r: 1 + Math.random() * 2.6,
+      vy: 22 + Math.random() * 50,
+      vx: -12 + Math.random() * 24,
       phase: Math.random() * Math.PI * 2,
       o: 0.45 + Math.random() * 0.5,
     });
 
+    const target = () => {
+      const perPx = reduce ? 30 : weak ? 16 : 11;
+      return Math.max(12, Math.min(weak ? 70 : 130, Math.round(w / perPx)));
+    };
+
     const resize = () => {
-      w = window.innerWidth; h = window.innerHeight;
-      canvas.width = w * dpr; canvas.height = h * dpr;
+      const nw = window.innerWidth, nh = window.innerHeight;
+      const widthChanged = nw !== w;
+      w = nw; h = nh;
+      canvas.width = Math.round(w * dpr); canvas.height = Math.round(h * dpr);
       canvas.style.width = w + 'px'; canvas.style.height = h + 'px';
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      const count = Math.min(140, Math.round(w / (reduce ? 30 : 11)));
-      flakes = Array.from({ length: count }, () => spawn());
+      // Changement de hauteur seul (barre d'adresse mobile) : on garde les flocons.
+      if (widthChanged || flakes.length === 0) {
+        flakes = Array.from({ length: target() }, () => spawn());
+      }
+      if (reduce) draw();
     };
 
     const draw = () => {
       ctx.clearRect(0, 0, w, h);
       for (const f of flakes) {
-        ctx.beginPath();
-        ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
-        ctx.fillStyle = `rgba(255,255,255,${f.o})`;
-        ctx.shadowColor = 'rgba(200,180,255,0.8)';
-        ctx.shadowBlur = f.r * 2;
-        ctx.fill();
+        const size = f.r * 4;
+        ctx.globalAlpha = f.o;
+        ctx.drawImage(sprite, f.x - size / 2, f.y - size / 2, size, size);
       }
+      ctx.globalAlpha = 1;
     };
 
-    const tick = () => {
+    const tick = (t: number) => {
+      // dt plafonné : après une pause (onglet caché, appel entrant…) pas de saut.
+      const dt = last ? Math.min((t - last) / 1000, 0.05) : 0.016;
+      last = t;
       for (const f of flakes) {
-        f.phase += 0.012;
-        f.y += f.vy;
-        f.x += f.vx + Math.sin(f.phase) * 0.35;
-        if (f.y > h + 5) Object.assign(f, spawn(-5));
-        if (f.x > w + 5) f.x = -5;
-        if (f.x < -5) f.x = w + 5;
+        f.phase += dt * 0.8;
+        f.y += f.vy * dt;
+        f.x += (f.vx + Math.sin(f.phase) * 20) * dt;
+        if (f.y > h + 6) Object.assign(f, spawn(-6));
+        if (f.x > w + 6) f.x = -6;
+        else if (f.x < -6) f.x = w + 6;
       }
       draw();
       raf = requestAnimationFrame(tick);
     };
 
+    const onVisibility = () => {
+      cancelAnimationFrame(raf);
+      if (!document.hidden && !reduce) { last = 0; raf = requestAnimationFrame(tick); }
+    };
+
     resize();
-    if (reduce) draw(); else raf = requestAnimationFrame(tick);
+    if (!reduce) raf = requestAnimationFrame(tick);
     window.addEventListener('resize', resize);
-    return () => { cancelAnimationFrame(raf); window.removeEventListener('resize', resize); };
+    document.addEventListener('visibilitychange', onVisibility);
+    return () => {
+      cancelAnimationFrame(raf);
+      window.removeEventListener('resize', resize);
+      document.removeEventListener('visibilitychange', onVisibility);
+    };
   }, []);
 
   return (
     <canvas ref={ref} aria-hidden style={{
-      position: 'fixed', inset: 0, zIndex: 50, pointerEvents: 'none',
+      position: 'fixed', top: 0, left: 0, width: '100%', height: '100%',
+      zIndex: 50, pointerEvents: 'none',
     }} />
   );
 }

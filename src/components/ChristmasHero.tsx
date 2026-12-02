@@ -18,7 +18,7 @@ function currentPhase(now: Date): Phase {
   if (t < ny.getTime()) {
     return { title: 'BONNE ANNÉE', sub: "On termine l'année en beauté : prépare tes soirées films et musique du réveillon.", target: ny, label: 'avant le Nouvel An' };
   }
-  return { title: `BONNE ANNÉE ${ny.getFullYear()}`, sub: 'Merci pour ta confiance. Une nouvelle année pleine de séries, films et musique commence !', target: null, label: '' };
+  return { title: `BONNE ANNÉE ${new Date(ny.getTime() + 3600000).getUTCFullYear()}`, sub: 'Merci pour ta confiance. Une nouvelle année pleine de séries, films et musique commence !', target: null, label: '' };
 }
 
 function split(ms: number) {
@@ -44,10 +44,6 @@ function Tree() {
           <stop offset="0" stopColor="#fff7c2" />
           <stop offset="1" stopColor="#ffbf1f" />
         </radialGradient>
-        <filter id="xt-glow" x="-100%" y="-100%" width="300%" height="300%">
-          <feGaussianBlur stdDeviation="3" result="b" />
-          <feMerge><feMergeNode in="b" /><feMergeNode in="SourceGraphic" /></feMerge>
-        </filter>
       </defs>
 
       {/* Halo */}
@@ -73,12 +69,16 @@ function Tree() {
 
       {/* Boules qui scintillent */}
       {ORNAMENTS.map(([cx, cy, c], i) => (
-        <circle key={i} cx={cx} cy={cy} r="5" fill={c} filter="url(#xt-glow)"
-          className="xmas-twinkle" style={{ animationDelay: `${(i * 0.37) % 2}s` }} />
+        <g key={i}>
+          <circle cx={cx} cy={cy} r="9" fill={c} opacity="0.25" />
+          <circle cx={cx} cy={cy} r="5" fill={c}
+            className="xmas-twinkle" style={{ animationDelay: `${(i * 0.37) % 2}s` }} />
+        </g>
       ))}
 
       {/* Étoile */}
-      <g className="xmas-star" filter="url(#xt-glow)">
+      <circle cx="100" cy="56" r="24" fill="rgba(255,209,102,0.22)" />
+      <g className="xmas-star">
         <path d="M100 34 L106 50 L123 50 L109 60 L114 76 L100 66 L86 76 L91 60 L77 50 L94 50 Z" fill="url(#xt-star)" />
       </g>
 
@@ -117,7 +117,10 @@ export default function ChristmasHero() {
 
   if (!season) return null;
 
-  const phase = currentPhase(now ?? christmasDate(new Date(0)));
+  const phase: Phase = now ? currentPhase(now) : {
+    title: 'JOYEUX NOËL', sub: 'La magie des fêtes arrive. Offre (ou offre-toi) le meilleur du streaming à petit prix.',
+    target: new Date(0), label: 'avant Noël',
+  };
   const left = now && phase.target ? split(phase.target.getTime() - now.getTime()) : null;
 
   return (
@@ -142,7 +145,7 @@ export default function ChristmasHero() {
             'radial-gradient(1px 1px at 90% 12%, #fff, transparent),radial-gradient(1.5px 1.5px at 44% 48%, #fff, transparent)',
         }} />
 
-        <div style={{ flex: '1 1 360px', minWidth: 0, position: 'relative' }}>
+        <div style={{ flex: '1 1 300px', minWidth: 0, position: 'relative' }}>
           <div style={{
             display: 'inline-block', background: 'rgba(229,56,79,0.18)', border: '1px solid rgba(255,107,129,0.6)',
             borderRadius: 999, padding: '6px 16px', fontSize: 11, fontWeight: 700, letterSpacing: 2,
@@ -151,7 +154,7 @@ export default function ChristmasHero() {
 
           <h2 style={{
             fontFamily: 'var(--font-orbitron, Orbitron), sans-serif', fontWeight: 900,
-            fontSize: 'clamp(30px,6vw,54px)', lineHeight: 1.05, letterSpacing: 1, marginBottom: 14,
+            fontSize: 'clamp(26px,7vw,54px)', lineHeight: 1.1, letterSpacing: 1, marginBottom: 14, overflowWrap: 'break-word',
             background: 'linear-gradient(135deg,#fff 30%,#ffd166 65%,#ff6b81 100%)',
             WebkitBackgroundClip: 'text', WebkitTextFillColor: 'transparent', backgroundClip: 'text',
             filter: 'drop-shadow(0 0 18px rgba(255,209,102,0.25))',
@@ -163,16 +166,16 @@ export default function ChristmasHero() {
 
           {phase.target && (
             <div style={{ marginBottom: 26 }}>
-              <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap' }}>
+              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, minmax(0, 1fr))', gap: 'clamp(6px,2vw,10px)', maxWidth: 300 }}>
                 {(['j', 'h', 'm', 's'] as const).map((k) => (
                   <div key={k} style={{
-                    minWidth: 64, padding: '10px 8px', textAlign: 'center', borderRadius: 12,
+                    minWidth: 0, padding: '10px 4px', textAlign: 'center', borderRadius: 12,
                     background: 'rgba(255,255,255,0.05)', border: '1px solid rgba(255,209,102,0.3)',
                   }}>
-                    <div style={{ fontFamily: 'var(--font-orbitron)', fontWeight: 900, fontSize: 24, color: '#fff' }}>
+                    <div style={{ fontFamily: 'var(--font-orbitron)', fontWeight: 900, fontSize: 'clamp(18px,5.5vw,24px)', color: '#fff', fontVariantNumeric: 'tabular-nums' }}>
                       {left ? String(left[k]).padStart(2, '0') : '--'}
                     </div>
-                    <div style={{ fontSize: 10, letterSpacing: 2, color: '#ffd166', textTransform: 'uppercase', marginTop: 2 }}>
+                    <div style={{ fontSize: 10, letterSpacing: 1, color: '#ffd166', textTransform: 'uppercase', marginTop: 2 }}>
                       {{ j: 'jours', h: 'heures', m: 'min', s: 'sec' }[k]}
                     </div>
                   </div>

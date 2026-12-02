@@ -141,14 +141,16 @@ body {
 
 /* ───── Noël ───── */
 @keyframes xmas-blink {
-  0%, 100% { opacity: 1; box-shadow: 0 0 10px 2px var(--bulb), 0 0 22px 4px var(--bulb); }
-  50% { opacity: 0.35; box-shadow: 0 0 2px 0 var(--bulb); }
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.35; }
 }
 .xmas-bulb {
   width: 10px; height: 15px;
   border-radius: 50% 50% 50% 50% / 40% 40% 60% 60%;
   background: radial-gradient(circle at 35% 30%, #fff 0 12%, var(--bulb) 45%);
+  box-shadow: 0 0 8px 2px var(--bulb), 0 0 18px 3px var(--bulb);
   animation: xmas-blink 1.8s ease-in-out infinite;
+  will-change: opacity;
 }
 .xmas-bulb::before {
   content: ''; position: absolute; top: -4px; left: 2px;
@@ -163,7 +165,7 @@ body {
   0%, 100% { transform: scale(1) rotate(0deg); }
   50% { transform: scale(1.12) rotate(6deg); }
 }
-.xmas-star { transform-origin: 100px 56px; transform-box: view-box; animation: xmas-star 3s ease-in-out infinite; }
+.xmas-star { transform-origin: 100px 56px; animation: xmas-star 3s ease-in-out infinite; }
 .btn-xmas {
   background: linear-gradient(135deg, #e5384f, #b3122c);
   border-radius: 10px; color: #fff;

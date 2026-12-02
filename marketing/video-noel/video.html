@@ -1,0 +1,437 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>MF Premium — Pub Noël</title>
+<style>
+@font-face { font-family: 'Orbitron'; src: url(fonts/orbitron.woff2) format('woff2'); font-weight: 400 900; }
+@font-face { font-family: 'Space Grotesk'; src: url(fonts/space-grotesk.woff2) format('woff2'); font-weight: 300 700; }
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { width: 1080px; height: 1920px; overflow: hidden; background: #050508; }
+body { font-family: 'Space Grotesk', sans-serif; color: #fff; }
+#stage { position: absolute; inset: 0; overflow: hidden;
+  background: radial-gradient(ellipse 90% 60% at 50% 0%, #2a0f45 0%, #0d0618 55%, #050508 100%); }
+#grid { position: absolute; inset: 0; opacity: .5;
+  background-image: linear-gradient(rgba(168,85,247,.05) 1px,transparent 1px),linear-gradient(90deg,rgba(168,85,247,.05) 1px,transparent 1px);
+  background-size: 54px 54px; }
+canvas { position: absolute; inset: 0; }
+.abs { position: absolute; }
+.center { left: 0; right: 0; text-align: center; }
+.orb { font-family: 'Orbitron', sans-serif; font-weight: 900; }
+.scene { position: absolute; inset: 0; opacity: 0; }
+.gold { background: linear-gradient(170deg,#fffbe6 10%,#ffd166 50%,#ff9f1c 100%);
+  -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent;
+  filter: drop-shadow(0 0 30px rgba(255,190,60,.45)); }
+.white { background: linear-gradient(170deg,#fff 40%,#e2d4ff 100%);
+  -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; }
+.purple { background: linear-gradient(170deg,#e9d5ff 0%,#c084fc 45%,#a855f7 100%);
+  -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent;
+  filter: drop-shadow(0 0 28px rgba(168,85,247,.55)); }
+.ch { display: inline-block; will-change: transform, opacity; }
+.logo { display: flex; align-items: center; gap: 26px; justify-content: center; }
+.logo .box { position: relative; width: 170px; height: 170px; border-radius: 36px;
+  background: linear-gradient(135deg,#a855f7,#7c3aed); display: flex; align-items: center; justify-content: center;
+  font-family: 'Orbitron'; font-weight: 900; font-size: 64px; letter-spacing: 3px;
+  box-shadow: 0 0 60px rgba(168,85,247,.7), inset 0 2px 0 rgba(255,255,255,.25); }
+.logo .name { font-family: 'Orbitron'; font-weight: 700; font-size: 84px; letter-spacing: 8px; }
+.hat { position: absolute; width: 150px; top: -78px; right: -62px; }
+.pill { display: inline-flex; align-items: center; gap: 18px; border-radius: 999px; }
+.badge { border: 2px solid rgba(255,107,129,.7); background: rgba(229,56,79,.18); color: #ffb3c0;
+  font-weight: 700; letter-spacing: 8px; font-size: 34px; padding: 18px 40px; text-transform: uppercase; }
+.card { position: absolute; width: 450px; height: 470px; border-radius: 40px; display: flex; flex-direction: column;
+  align-items: center; justify-content: center; gap: 10px; box-shadow: 0 30px 60px rgba(0,0,0,.5), inset 0 2px 0 rgba(255,255,255,.2); }
+.card .ico { font-size: 120px; line-height: 1.1; }
+.card .nm { font-family: 'Orbitron'; font-weight: 800; font-size: 44px; }
+.card .from { font-size: 28px; opacity: .85; }
+.card .pr { font-family: 'Orbitron'; font-weight: 900; font-size: 50px; }
+.card .pr small { font-size: 26px; }
+.stamp { position: absolute; bottom: -26px; left: 50%; background: #fff; color: #5b0f9e; font-weight: 800;
+  font-size: 32px; padding: 14px 30px; border-radius: 999px; white-space: nowrap;
+  box-shadow: 0 10px 30px rgba(0,0,0,.45), 0 0 0 5px rgba(255,209,102,.9); }
+.row { position: absolute; left: 110px; right: 80px; display: flex; align-items: center; gap: 34px; }
+.row .ic { width: 112px; height: 112px; border-radius: 30px; flex-shrink: 0; display: flex; align-items: center; justify-content: center;
+  font-size: 60px; background: rgba(168,85,247,.18); border: 2px solid rgba(192,132,252,.55); box-shadow: 0 0 30px rgba(168,85,247,.3); }
+.row .tx { font-size: 46px; font-weight: 700; line-height: 1.2; }
+.row .tx span { display: block; font-size: 32px; font-weight: 400; color: #cbbfe0; }
+.pay { display: inline-block; font-weight: 800; font-size: 44px; padding: 22px 44px; border-radius: 22px; }
+</style>
+</head>
+<body>
+<div id="stage">
+  <div id="grid"></div>
+  <canvas id="bg" width="1080" height="1920"></canvas>
+  <div id="cam" class="abs" style="inset:0">
+
+    <!-- SCÈNE 1 : intro logo -->
+    <div class="scene" id="s1">
+      <div class="abs center" id="s1logo" style="top:720px">
+        <div class="logo">
+          <div class="box">MF<svg class="hat" id="s1hat" viewBox="0 0 30 26"><path d="M3 20 Q8 4 20 3 Q26 4 27 12 Q22 8 18 9 Q14 12 13 20 Z" fill="#e5384f"/><rect x="1" y="18" width="16" height="6" rx="3" fill="#fff"/><circle cx="27" cy="13" r="3.2" fill="#fff"/></svg></div>
+          <div class="name white">PREMIUM</div>
+        </div>
+      </div>
+      <div class="abs center" id="s1a" style="top:1010px; font-size:56px; color:#d8ccef; font-weight:300"></div>
+      <div class="abs center orb gold" id="s1b" style="top:1090px; font-size:54px; letter-spacing:1px"></div>
+    </div>
+
+    <!-- SCÈNE 2 : Joyeux Noël + sapin -->
+    <div class="scene" id="s2">
+      <div class="abs center orb white" id="s2a" style="top:230px; font-size:150px; letter-spacing:4px"></div>
+      <div class="abs center orb gold" id="s2b" style="top:400px; font-size:230px; letter-spacing:6px; line-height:1.1"></div>
+      <svg class="abs" id="tree" viewBox="0 0 200 280" style="left:190px; top:720px; width:700px; height:980px; overflow:visible">
+        <defs>
+          <linearGradient id="leaf" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#34d17c"/><stop offset="1" stop-color="#0b5532"/></linearGradient>
+          <radialGradient id="starg"><stop offset="0" stop-color="#fffbe0"/><stop offset="1" stop-color="#ffb703"/></radialGradient>
+          <radialGradient id="halo"><stop offset="0" stop-color="rgba(255,220,120,.9)"/><stop offset="1" stop-color="rgba(255,200,80,0)"/></radialGradient>
+        </defs>
+        <ellipse cx="100" cy="262" rx="100" ry="9" fill="rgba(255,255,255,.2)"/>
+        <rect x="89" y="226" width="22" height="24" rx="3" fill="#6b3a1e"/>
+        <g id="t3"><path d="M100 150 L162 230 Q100 243 38 230 Z" fill="url(#leaf)"/><path d="M42 229 Q100 241 158 229" stroke="#fff" stroke-width="3.2" fill="none" stroke-linecap="round" opacity=".9"/></g>
+        <g id="t2"><path d="M100 108 L150 182 Q100 195 50 182 Z" fill="url(#leaf)"/><path d="M54 181 Q100 193 146 181" stroke="#fff" stroke-width="3.2" fill="none" stroke-linecap="round" opacity=".9"/></g>
+        <g id="t1"><path d="M100 60 L134 132 Q100 143 66 132 Z" fill="url(#leaf)"/><path d="M69 131 Q100 141 131 131" stroke="#fff" stroke-width="3.2" fill="none" stroke-linecap="round" opacity=".9"/></g>
+        <g id="garl" stroke="#ffd166" stroke-width="1.8" fill="none" stroke-dasharray="2 4">
+          <path d="M74 112 Q100 124 124 108"/><path d="M62 154 Q100 172 140 150"/><path d="M50 196 Q100 218 152 194"/>
+        </g>
+        <g id="orns"></g>
+        <g id="gifts">
+          <g class="gift"><rect x="28" y="232" width="36" height="28" rx="3" fill="#e5384f"/><rect x="43" y="232" width="6" height="28" fill="#ffd166"/><rect x="28" y="243" width="36" height="6" fill="#ffd166"/></g>
+          <g class="gift"><rect x="130" y="224" width="44" height="36" rx="3" fill="#7c3aed"/><rect x="149" y="224" width="6" height="36" fill="#2ee59d"/><rect x="130" y="238" width="44" height="6" fill="#2ee59d"/></g>
+          <g class="gift"><rect x="88" y="244" width="28" height="18" rx="2" fill="#4cc9f0"/><rect x="99" y="244" width="6" height="18" fill="#fff"/></g>
+        </g>
+        <g id="starwrap" transform="translate(100 52)">
+          <circle id="starhalo" r="40" fill="url(#halo)"/>
+          <g id="rays" stroke="rgba(255,230,150,.75)" stroke-width="1.5"></g>
+          <path id="star" d="M0 -20 L6 -6 L22 -6 L9 4 L14 20 L0 10 L-14 20 L-9 4 L-22 -6 L-6 -6 Z" fill="url(#starg)"/>
+        </g>
+      </svg>
+      <div class="abs center" id="s2c" style="top:1730px; font-size:40px; color:#e7dcf7; letter-spacing:2px">de toute l'équipe <b style="color:#c084fc">MF PREMIUM</b> 🎄</div>
+    </div>
+
+    <!-- SCÈNE 3 : la promo -->
+    <div class="scene" id="s3">
+      <div class="abs center" id="s3badge" style="top:210px"><span class="pill badge">🎁 Promo de Noël</span></div>
+      <div class="abs center orb white" id="s3a" style="top:370px; font-size:180px; line-height:1">1 MOIS</div>
+      <div class="abs center orb purple" id="s3b" style="top:560px; font-size:180px; line-height:1">ACHETÉ</div>
+      <div class="abs center orb" id="s3eq" style="top:760px; font-size:150px; line-height:1; color:#ffd166">=</div>
+      <div class="abs center orb white" id="s3c" style="top:930px; font-size:180px; line-height:1">1 MOIS</div>
+      <div class="abs center" id="s3d" style="top:1130px">
+        <span class="orb" style="display:inline-block; font-size:150px; padding:22px 60px; border-radius:36px;
+          background:linear-gradient(135deg,#ff4d6d,#c9184a); box-shadow:0 0 80px rgba(255,77,109,.6), inset 0 3px 0 rgba(255,255,255,.3)">OFFERT</span>
+      </div>
+      <div class="abs center" id="s3gift" style="top:1380px; font-size:190px">🎁</div>
+      <div class="abs center" id="s3e" style="top:1610px; font-size:50px; font-weight:700; color:#fff">Commande 1 mois, <span style="color:#ffd166">on t'en livre 2 !</span></div>
+    </div>
+
+    <!-- SCÈNE 4 : services -->
+    <div class="scene" id="s4">
+      <div class="abs center orb white" id="s4t" style="top:200px; font-size:66px; letter-spacing:3px; line-height:1.25">SUR TES APPLIS<br><span class="gold">PRÉFÉRÉES</span></div>
+      <div class="card" id="c0" style="left:70px; top:470px; background:linear-gradient(150deg,#ff1f2d,#7a0008)"><div class="ico">🎬</div><div class="nm">Netflix</div><div class="from">dès</div><div class="pr">2 500 <small>FCFA</small></div><div class="stamp">+1 MOIS OFFERT</div></div>
+      <div class="card" id="c1" style="left:560px; top:470px; background:linear-gradient(150deg,#22d462,#0c5a2a)"><div class="ico">🎵</div><div class="nm">Spotify</div><div class="from">dès</div><div class="pr">2 000 <small>FCFA</small></div><div class="stamp">+1 MOIS OFFERT</div></div>
+      <div class="card" id="c2" style="left:70px; top:1010px; background:linear-gradient(150deg,#0bb4f0,#00506e)"><div class="ico">📦</div><div class="nm">Amazon Prime</div><div class="from">dès</div><div class="pr">2 000 <small>FCFA</small></div><div class="stamp">+1 MOIS OFFERT</div></div>
+      <div class="card" id="c3" style="left:560px; top:1010px; background:linear-gradient(150deg,#ff4a52,#8d1218)"><div class="ico">🍎</div><div class="nm">Apple Music</div><div class="from">dès</div><div class="pr">2 500 <small>FCFA</small></div><div class="stamp">+1 MOIS OFFERT</div></div>
+      <div class="abs center" id="s4b" style="top:1600px; font-size:44px; color:#e7dcf7">Le 2<sup>e</sup> mois est <b style="color:#ffd166">100 % gratuit</b> ✨</div>
+    </div>
+
+    <!-- SCÈNE 5 : pourquoi nous -->
+    <div class="scene" id="s5">
+      <div class="abs center orb" id="s5t" style="top:240px; font-size:70px; letter-spacing:3px; line-height:1.25"><span class="white">POURQUOI</span><br><span class="purple">MF PREMIUM ?</span></div>
+      <div class="row" id="r0" style="top:560px"><div class="ic">⚡</div><div class="tx">Livraison rapide<span>quelques minutes après paiement</span></div></div>
+      <div class="row" id="r1" style="top:740px"><div class="ic">💎</div><div class="tx">Comptes premium vérifiés<span>accès complet, qualité HD / 4K</span></div></div>
+      <div class="row" id="r2" style="top:920px"><div class="ic">📱</div><div class="tx">TV, ordinateur, téléphone<span>regarde où tu veux</span></div></div>
+      <div class="row" id="r3" style="top:1100px"><div class="ic">💬</div><div class="tx">Support réactif<span>sur WhatsApp, 7j/7</span></div></div>
+      <div class="abs center" id="s5p" style="top:1350px">
+        <div style="font-size:30px; letter-spacing:8px; color:#a99bc4; margin-bottom:26px">PAIEMENT FACILE</div>
+        <span class="pay" id="pay0" style="background:linear-gradient(135deg,#ff8a00,#ff6200); margin-right:24px">Orange Money</span><span class="pay" id="pay1" style="background:linear-gradient(135deg,#ffd600,#ffbf00); color:#1a1a1a">MTN MoMo</span>
+      </div>
+    </div>
+
+    <!-- SCÈNE 6 : final / CTA -->
+    <div class="scene" id="s6">
+      <div class="abs center" id="s6logo" style="top:200px">
+        <div class="logo" style="transform:scale(.72)">
+          <div class="box">MF<svg class="hat" viewBox="0 0 30 26"><path d="M3 20 Q8 4 20 3 Q26 4 27 12 Q22 8 18 9 Q14 12 13 20 Z" fill="#e5384f"/><rect x="1" y="18" width="16" height="6" rx="3" fill="#fff"/><circle cx="27" cy="13" r="3.2" fill="#fff"/></svg></div>
+          <div class="name white">PREMIUM</div>
+        </div>
+      </div>
+      <div class="abs center orb" id="s6a" style="top:450px; font-size:84px; line-height:1.15"><span class="white">1 MOIS ACHETÉ</span><br><span class="gold">= 1 MOIS OFFERT</span></div>
+      <div class="abs center" id="s6b" style="top:700px">
+        <span class="pill orb" style="font-size:54px; padding:28px 56px; border:4px dashed rgba(255,209,102,.8); background:rgba(255,209,102,.1); color:#fff">⏳ JUSQU'AU 31 DÉCEMBRE</span>
+      </div>
+      <div class="abs center" id="s6url" style="top:900px">
+        <span class="pill orb" style="font-size:86px; padding:30px 60px; background:rgba(168,85,247,.16); border:3px solid rgba(192,132,252,.8); box-shadow:0 0 70px rgba(168,85,247,.5)">
+          <span class="purple" id="urltext"></span><span id="caret" style="display:inline-block; width:8px; height:80px; background:#c084fc; margin-left:6px"></span>
+        </span>
+      </div>
+      <div class="abs center" id="s6wa" style="top:1110px">
+        <span class="pill" style="font-size:58px; font-weight:700; padding:26px 54px; background:linear-gradient(135deg,#25d366,#128c7e); box-shadow:0 0 50px rgba(37,211,102,.45)">
+          <svg width="64" height="64" viewBox="0 0 24 24" fill="#fff"><path d="M17.47 14.38c-.3-.15-1.76-.87-2.03-.97-.27-.1-.47-.15-.67.15-.2.3-.77.97-.94 1.16-.17.2-.35.22-.64.08-.3-.15-1.26-.47-2.39-1.48-.88-.79-1.48-1.76-1.65-2.06-.17-.3-.02-.46.13-.6.13-.14.3-.35.45-.52.15-.18.2-.3.3-.5.1-.2.05-.37-.03-.52-.07-.15-.67-1.61-.92-2.2-.24-.58-.49-.5-.67-.51h-.57c-.2 0-.52.07-.79.37-.27.3-1.04 1.02-1.04 2.48s1.07 2.88 1.21 3.07c.15.2 2.1 3.2 5.08 4.49.71.31 1.26.49 1.7.63.71.22 1.36.19 1.87.12.57-.09 1.76-.72 2.01-1.41.25-.7.25-1.29.17-1.41-.07-.13-.27-.2-.57-.35M12.05 21.79h-.01a9.87 9.87 0 0 1-5.03-1.38l-.36-.21-3.74.98 1-3.65-.24-.37a9.86 9.86 0 0 1-1.51-5.26c0-5.45 4.44-9.88 9.89-9.88 2.64 0 5.12 1.03 6.99 2.9a9.83 9.83 0 0 1 2.89 6.99c0 5.45-4.44 9.88-9.88 9.88m8.41-18.3A11.82 11.82 0 0 0 12.05 0C5.5 0 .16 5.34.16 11.89c0 2.1.55 4.14 1.59 5.95L.06 24l6.3-1.65a11.88 11.88 0 0 0 5.68 1.45h.01c6.55 0 11.89-5.34 11.89-11.89a11.82 11.82 0 0 0-3.48-8.41z"/></svg>
+          +237 651 536 287
+        </span>
+      </div>
+      <div class="abs center" id="s6cta" style="top:1300px">
+        <span class="orb" style="display:inline-block; font-size:46px; letter-spacing:3px; padding:32px 60px; border-radius:26px;
+          background:linear-gradient(135deg,#e5384f,#a4102a); box-shadow:0 0 70px rgba(229,56,79,.6)">COMMANDE MAINTENANT</span>
+      </div>
+      <div class="abs center" id="s6pay" style="top:1490px">
+        <span class="pay" style="font-size:36px; padding:16px 34px; background:linear-gradient(135deg,#ff8a00,#ff6200); margin-right:18px">Orange Money</span><span class="pay" style="font-size:36px; padding:16px 34px; background:linear-gradient(135deg,#ffd600,#ffbf00); color:#1a1a1a">MTN MoMo</span>
+      </div>
+      <div class="abs center" id="s6x" style="top:1640px; font-size:46px; color:#ffe7a3; letter-spacing:2px">🎄 Joyeux Noël & bonnes fêtes 🎄</div>
+    </div>
+  </div>
+
+  <!-- Guirlande (toujours visible) -->
+  <svg class="abs" id="garland" style="left:0; top:0" width="1080" height="110"></svg>
+  <canvas id="fx" width="1080" height="1920"></canvas>
+  <div class="abs" id="flash" style="inset:0; background:#fff; opacity:0; pointer-events:none"></div>
+  <div class="abs" id="vignette" style="inset:0; pointer-events:none; background:radial-gradient(ellipse 75% 65% at 50% 50%, transparent 55%, rgba(0,0,0,.55) 100%)"></div>
+</div>
+
+<script>
+// ───────── Outils ─────────
+const W = 1080, H = 1920, BEAT = 0.4;
+const $ = id => document.getElementById(id);
+const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
+const prog = (t, a, b) => clamp((t - a) / (b - a));
+const lerp = (a, b, p) => a + (b - a) * p;
+const eOut = p => 1 - Math.pow(1 - p, 3);
+const eExpo = p => p === 1 ? 1 : 1 - Math.pow(2, -10 * p);
+const eBack = p => { const c = 1.9; return 1 + (c + 1) * Math.pow(p - 1, 3) + c * Math.pow(p - 1, 2); };
+const eInOut = p => p < .5 ? 4 * p * p * p : 1 - Math.pow(-2 * p + 2, 3) / 2;
+const eElastic = p => p === 0 || p === 1 ? p : Math.pow(2, -10 * p) * Math.sin((p * 10 - .75) * (2 * Math.PI) / 3) + 1;
+function rng(seed) { return () => { seed |= 0; seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+function set(el, { o = 1, x = 0, y = 0, s = 1, r = 0, b = 0 } = {}) {
+  el.style.opacity = o;
+  el.style.transform = `translate(${x}px,${y}px) scale(${s}) rotate(${r}deg)`;
+  el.style.filter = b > 0.05 ? `blur(${b}px)` : '';
+}
+// Le dégradé (gold/white) est porté par chaque lettre : background-clip:text
+// ne traverse pas les lettres animées individuellement.
+function splitChars(el, text) {
+  el.innerHTML = '';
+  const grad = ['gold', 'white', 'purple'].find(c => el.classList.contains(c));
+  if (grad) el.classList.remove(grad);
+  return [...text].map(c => { const s = document.createElement('span'); s.className = 'ch' + (grad ? ' ' + grad : ''); s.textContent = c === ' ' ? ' ' : c; el.appendChild(s); return s; });
+}
+// Fondu d'une scène : entrée [a, a+fi], sortie [b-fo, b]
+function sceneAlpha(t, a, b, fi = .25, fo = .3) { return Math.min(prog(t, a, a + fi), 1 - prog(t, b - fo, b)); }
+
+// ───────── Mise en place ─────────
+const s1a = splitChars($('s1a'), 'Cette année,');
+const s1b = splitChars($('s1b'), 'NOËL ARRIVE EN AVANCE');
+const s2a = splitChars($('s2a'), 'JOYEUX');
+const s2b = splitChars($('s2b'), 'NOËL');
+const URL_TXT = 'premium-mf.com';
+
+// Boules du sapin
+const ORN = [[100,92,'#ff3b5c'],[82,120,'#ffd166'],[118,128,'#4cc9f0'],[66,160,'#c084fc'],[100,166,'#2ee59d'],[136,156,'#ff3b5c'],[56,200,'#ffd166'],[88,206,'#4cc9f0'],[120,200,'#ff3b5c'],[148,206,'#c084fc'],[110,112,'#2ee59d'],[76,182,'#ff3b5c']];
+const orns = ORN.map(([cx, cy, c]) => {
+  const g = document.createElementNS('http://www.w3.org/2000/svg', 'g');
+  g.innerHTML = `<circle r="9" fill="${c}" opacity=".3"/><circle r="5.2" fill="${c}"/><circle r="1.6" cx="-1.6" cy="-1.8" fill="#fff" opacity=".8"/>`;
+  g.dataset.cx = cx; g.dataset.cy = cy;
+  $('orns').appendChild(g); return g;
+});
+for (let i = 0; i < 12; i++) {
+  const a = i * Math.PI / 6;
+  const l = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+  l.setAttribute('x1', Math.cos(a) * 26); l.setAttribute('y1', Math.sin(a) * 26);
+  l.setAttribute('x2', Math.cos(a) * (i % 2 ? 44 : 60)); l.setAttribute('y2', Math.sin(a) * (i % 2 ? 44 : 60));
+  $('rays').appendChild(l);
+}
+
+// Guirlande
+const BULB_C = ['#ff3b5c', '#ffd166', '#2ee59d', '#4cc9f0', '#c084fc'];
+const NB = 19, SP = W / (NB - 1);
+let gsvg = `<defs><filter id="bg1" x="-200%" y="-200%" width="500%" height="500%"><feGaussianBlur stdDeviation="9"/></filter></defs>`;
+gsvg += `<path d="${Array.from({ length: NB - 1 }, (_, i) => `M${i * SP} 6 Q${i * SP + SP / 2} 50 ${(i + 1) * SP} 6`).join(' ')}" stroke="#1f6b43" stroke-width="4" fill="none"/>`;
+for (let i = 0; i < NB - 1; i++) {
+  const x = i * SP + SP / 2, c = BULB_C[i % 5];
+  gsvg += `<g class="bulb" transform="translate(${x} 34)"><circle class="glow" cy="26" r="22" fill="${c}" filter="url(#bg1)"/><rect x="-7" y="0" width="14" height="10" rx="2" fill="#3d4a3f"/><ellipse class="lamp" cy="24" rx="12" ry="17" fill="${c}"/><ellipse cx="-4" cy="18" rx="3" ry="5" fill="#fff" opacity=".7"/></g>`;
+}
+$('garland').innerHTML = gsvg;
+const bulbs = [...document.querySelectorAll('#garland .bulb')];
+
+// Particules de fond (déterministes)
+const R = rng(7);
+const flakes = Array.from({ length: 170 }, () => ({ x: R() * W, y: R() * H, r: 1.5 + R() * 5, v: 50 + R() * 110, sw: 20 + R() * 40, ph: R() * 6.28, o: .35 + R() * .6 }));
+const bokeh = Array.from({ length: 22 }, () => ({ x: R() * W, y: R() * H, r: 40 + R() * 110, c: BULB_C[Math.floor(R() * 5)], ph: R() * 6.28, sp: .2 + R() * .5 }));
+const stars = Array.from({ length: 90 }, () => ({ x: R() * W, y: R() * H * .7, r: .6 + R() * 1.8, ph: R() * 6.28 }));
+// Confettis (scène 3, 8.1 s) et étincelles (étoile du sapin, finale)
+const CONF_C = ['#ffd166', '#ff4d6d', '#2ee59d', '#4cc9f0', '#c084fc', '#ffffff'];
+const confetti = Array.from({ length: 160 }, () => { const a = R() * Math.PI * 2, sp = 500 + R() * 1300; return { vx: Math.cos(a) * sp, vy: Math.sin(a) * sp - 700, w: 10 + R() * 14, h: 6 + R() * 8, c: CONF_C[Math.floor(R() * 6)], rs: (R() - .5) * 20, d: R() * .15 }; });
+const sparks = Array.from({ length: 60 }, () => { const a = R() * Math.PI * 2, sp = 150 + R() * 520; return { vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, r: 2 + R() * 4, c: R() < .5 ? '#ffe9a6' : '#fff' }; });
+const finalConf = Array.from({ length: 120 }, () => ({ x: R() * W, y: -50 - R() * 1500, v: 220 + R() * 260, sw: 30 + R() * 60, ph: R() * 6.28, w: 10 + R() * 12, h: 6 + R() * 6, c: CONF_C[Math.floor(R() * 6)], rs: (R() - .5) * 8 }));
+
+const bg = $('bg').getContext('2d'), fx = $('fx').getContext('2d');
+
+function drawBg(t) {
+  bg.clearRect(0, 0, W, H);
+  for (const s of stars) { bg.globalAlpha = .35 + .65 * Math.abs(Math.sin(t * 1.5 + s.ph)); bg.fillStyle = '#fff'; bg.beginPath(); bg.arc(s.x, s.y, s.r, 0, 7); bg.fill(); }
+  for (const b of bokeh) {
+    const x = b.x + Math.sin(t * b.sp + b.ph) * 40, y = b.y + Math.cos(t * b.sp * .7 + b.ph) * 30;
+    const g = bg.createRadialGradient(x, y, 0, x, y, b.r);
+    g.addColorStop(0, b.c); g.addColorStop(1, 'transparent');
+    bg.globalAlpha = .10 + .06 * Math.sin(t * 2 + b.ph); bg.fillStyle = g; bg.beginPath(); bg.arc(x, y, b.r, 0, 7); bg.fill();
+  }
+  bg.globalAlpha = 1;
+}
+
+function drawFx(t) {
+  fx.clearRect(0, 0, W, H);
+  // neige
+  for (const f of flakes) {
+    const y = (f.y + f.v * t) % (H + 40) - 20;
+    const x = f.x + Math.sin(t * .9 + f.ph) * f.sw;
+    const g = fx.createRadialGradient(x, y, 0, x, y, f.r * 2);
+    g.addColorStop(0, `rgba(255,255,255,${f.o})`); g.addColorStop(1, 'rgba(220,200,255,0)');
+    fx.fillStyle = g; fx.beginPath(); fx.arc(x, y, f.r * 2, 0, 7); fx.fill();
+  }
+  // confettis promo
+  const ct = t - 8.1;
+  if (ct > 0 && ct < 3.2) {
+    for (const c of confetti) {
+      const tt = ct - c.d; if (tt < 0) continue;
+      const x = W / 2 + c.vx * tt * .55, y = 1210 + c.vy * tt * .55 + 900 * tt * tt;
+      fx.save(); fx.translate(x, y); fx.rotate(tt * c.rs); fx.globalAlpha = clamp(1.6 - tt * .55);
+      fx.fillStyle = c.c; fx.fillRect(-c.w / 2, -c.h / 2, c.w, c.h * Math.abs(Math.cos(tt * c.rs * .7))); fx.restore();
+    }
+  }
+  // étincelles de l'étoile (5.3 s) — position de l'étoile dans le sapin
+  const st = t - 5.3;
+  if (st > 0 && st < 1.2) {
+    for (const s of sparks) {
+      const x = 540 + s.vx * st, y = 900 + s.vy * st + 300 * st * st;
+      fx.globalAlpha = clamp(1 - st / 1.2); fx.fillStyle = s.c; fx.beginPath(); fx.arc(x, y, s.r, 0, 7); fx.fill();
+    }
+  }
+  // pluie de confettis finale
+  if (t > 21.2) {
+    const tt = t - 21.2;
+    for (const c of finalConf) {
+      const y = c.y + c.v * tt; if (y < -30 || y > H + 30) continue;
+      const x = c.x + Math.sin(tt * 2 + c.ph) * c.sw;
+      fx.save(); fx.translate(x, y); fx.rotate(tt * c.rs); fx.globalAlpha = .9;
+      fx.fillStyle = c.c; fx.fillRect(-c.w / 2, -c.h / 2, c.w, c.h * Math.abs(Math.cos(tt * 3 + c.ph))); fx.restore();
+    }
+  }
+  fx.globalAlpha = 1;
+}
+
+function drawGarland(t) {
+  bulbs.forEach((b, i) => {
+    const on = prog(t, .15 + i * .05, .25 + i * .05);
+    const beat = Math.exp(-((t + i * .1) % (BEAT * 2)) / .25);
+    const chase = .55 + .45 * Math.sin(t * 5 - i * .9);
+    const lvl = on * (t < 1.3 ? 1 : clamp(.45 + chase * .4 + beat * .3));
+    b.querySelector('.glow').style.opacity = lvl;
+    b.querySelector('.lamp').style.opacity = .35 + .65 * lvl;
+  });
+}
+
+// Secousse caméra après un impact
+function shake(t, t0, amp = 22) { const d = t - t0; if (d < 0 || d > .45) return [0, 0]; const k = amp * Math.exp(-d * 9); return [Math.sin(d * 70) * k, Math.cos(d * 55) * k * .7]; }
+
+// ───────── Rendu d'une image à l'instant t (secondes) ─────────
+function render(t) {
+  drawBg(t); drawGarland(t);
+  let cam = [0, 0];
+
+  // SCÈNE 1 — 0 → 3.2
+  { const a = sceneAlpha(t, 0, 3.25, .2, .3); $('s1').style.opacity = a;
+    const p = eBack(prog(t, .35, 1.1));
+    const out = eInOut(prog(t, 2.85, 3.25));
+    set($('s1logo'), { o: prog(t, .35, .7), s: lerp(.4, 1, p) * (1 + out * .6), y: -out * 120, b: out * 10 });
+    const hp = prog(t, 1.05, 1.7);
+    set($('s1hat'), { o: hp > 0 ? 1 : 0, y: lerp(-400, 0, eOut(clamp(hp * 1.6))) + (hp > .62 ? -Math.sin((hp - .62) / .38 * Math.PI) * 18 : 0), r: lerp(-60, 0, eBack(hp)) });
+    s1a.forEach((c, i) => { const q = eOut(prog(t, 1.5 + i * .03, 1.9 + i * .03)); set(c, { o: q * (1 - out), y: (1 - q) * 40 }); });
+    s1b.forEach((c, i) => { const q = eBack(prog(t, 1.85 + i * .035, 2.25 + i * .035)); set(c, { o: clamp(q) * (1 - out), y: (1 - q) * 60, s: lerp(.4, 1, q) }); });
+  }
+  // flash de transition
+  const fl = Math.max(1 - Math.abs(t - 3.25) / .18, 1 - Math.abs(t - 6.45) / .14, 1 - Math.abs(t - 20.85) / .16, 0);
+  $('flash').style.opacity = clamp(fl) * .55;
+
+  // SCÈNE 2 — 3.2 → 6.4
+  { const a = sceneAlpha(t, 3.2, 6.45, .15, .25); $('s2').style.opacity = a;
+    const out = eInOut(prog(t, 6.15, 6.45));
+    s2a.forEach((c, i) => { const q = eBack(prog(t, 3.3 + i * .06, 3.75 + i * .06)); set(c, { o: clamp(q * 2), y: (1 - q) * -160 - out * 300, s: lerp(1.8, 1, clamp(q)) }); });
+    s2b.forEach((c, i) => { const q = eElastic(prog(t, 3.7 + i * .09, 4.5 + i * .09)); set(c, { o: clamp(prog(t, 3.7 + i * .09, 3.9 + i * .09)), y: (1 - q) * 220 - out * 300, s: lerp(.2, 1, q), r: (1 - q) * (i % 2 ? 25 : -25) }); });
+    ['t3', 't2', 't1'].forEach((id, i) => { const q = eBack(prog(t, 3.7 + i * .22, 4.2 + i * .22)); const el = $(id); el.style.transformOrigin = '100px 230px'; el.style.transformBox = 'view-box'; el.style.transform = `scale(${lerp(0, 1, q)})`; el.style.opacity = clamp(q * 3); });
+    $('garl').style.opacity = prog(t, 4.4, 4.8);
+    orns.forEach((g, i) => { const q = eBack(prog(t, 4.45 + i * .06, 4.75 + i * .06)); const tw = .75 + .25 * Math.sin(t * 6 + i); g.setAttribute('transform', `translate(${g.dataset.cx} ${g.dataset.cy}) scale(${q})`); g.style.opacity = clamp(q) * tw; });
+    document.querySelectorAll('.gift').forEach((g, i) => { const q = eBack(prog(t, 4.2 + i * .12, 4.55 + i * .12)); g.style.transformBox = 'fill-box'; g.style.transformOrigin = '50% 100%'; g.style.transform = `scale(${q})`; });
+    const sp = prog(t, 5.15, 5.5);
+    $('star').setAttribute('transform', `scale(${eBack(sp) * (1 + .08 * Math.sin(t * 5))}) rotate(${(1 - eOut(sp)) * -180})`);
+    $('starhalo').setAttribute('r', 40 * eOut(sp) * (1 + .15 * Math.sin(t * 4)) + 60 * Math.exp(-Math.max(0, t - 5.3) * 4) * (t > 5.3 ? 1 : 0));
+    $('rays').setAttribute('transform', `rotate(${t * 25}) scale(${eOut(prog(t, 5.3, 5.7))})`);
+    $('rays').style.opacity = .7 * prog(t, 5.3, 5.5);
+    set($('tree'), { o: 1, y: out * 200, s: 1 - out * .1 });
+    const cp = eOut(prog(t, 5.4, 5.8)); set($('s2c'), { o: cp * (1 - out), y: (1 - cp) * 30 });
+  }
+
+  // SCÈNE 3 — 6.4 → 12.8 (impacts calés sur la musique)
+  { const a = sceneAlpha(t, 6.4, 12.85, .08, .3); $('s3').style.opacity = a;
+    const out = eInOut(prog(t, 12.5, 12.85));
+    const slam = (id, t0, from = 3.2) => { const q = prog(t, t0, t0 + .22); set($(id), { o: clamp(q * 4), s: lerp(from, 1, eOut(q)) * (1 - out * .2), b: (1 - q) * 14, x: -out * 1300 }); };
+    const bp = eBack(prog(t, 6.45, 6.8)); set($('s3badge'), { o: clamp(bp), y: (1 - bp) * -80, x: -out * 1300 });
+    slam('s3a', 6.55); slam('s3b', 7.0); slam('s3eq', 7.45, 0); slam('s3c', 7.75); slam('s3d', 8.1, 4);
+    for (const [t0, k] of [[6.77, 18], [7.22, 18], [7.97, 18], [8.32, 30]]) { const s = shake(t, t0, k); cam[0] += s[0]; cam[1] += s[1]; }
+    const pulse = 1 + .04 * Math.exp(-((t - 8.3) % BEAT) / .12) * (t > 8.3 ? 1 : 0);
+    if (t > 8.32) set($('s3d'), { o: 1, s: pulse * (1 - out * .2), x: -out * 1300 });
+    const gp = prog(t, 8.5, 9.0);
+    set($('s3gift'), { o: clamp(gp * 3), s: eElastic(gp) * (1 + .05 * Math.sin(t * 8)), r: Math.sin(t * 6) * 8 * gp, y: Math.sin(t * 3) * 12, x: -out * 1300 });
+    const ep = eOut(prog(t, 9.5, 10.0)); set($('s3e'), { o: ep, y: (1 - ep) * 50, x: -out * 1300 });
+  }
+
+  // SCÈNE 4 — 12.8 → 17.6
+  { const a = sceneAlpha(t, 12.6, 17.65, .25, .3); $('s4').style.opacity = a;
+    const out = eInOut(prog(t, 17.3, 17.65));
+    const hp = eOut(prog(t, 12.75, 13.2)); set($('s4t'), { o: hp, x: (1 - hp) * 1300, y: -out * 200 });
+    [0, 1, 2, 3].forEach(i => {
+      const t0 = 13.2 + i * .8, q = prog(t, t0, t0 + .45), e = eBack(q);
+      const dir = i % 2 ? 1 : -1;
+      set($('c' + i), { o: clamp(q * 3) * (1 - out), x: (1 - e) * dir * 900, y: (1 - e) * 200 + out * 300 * (i < 2 ? -1 : 1), r: (1 - e) * dir * 30 + Math.sin(t * 2 + i) * 1.5, s: 1 + .025 * Math.exp(-((t + i * .2) % (BEAT * 2)) / .15) * (t > t0 + .5 ? 1 : 0) });
+      const st = $('c' + i).querySelector('.stamp'), sq = prog(t, t0 + .4, t0 + .6);
+      st.style.opacity = clamp(sq * 3);
+      st.style.transform = `translateX(-50%) scale(${lerp(2.6, 1, eOut(sq))}) rotate(-6deg)`;
+    });
+    const bp = eOut(prog(t, 16.4, 16.8)); set($('s4b'), { o: bp * (1 - out), y: (1 - bp) * 40 });
+  }
+
+  // SCÈNE 5 — 17.6 → 20.8
+  { const a = sceneAlpha(t, 17.5, 20.85, .25, .2); $('s5').style.opacity = a;
+    const out = eInOut(prog(t, 20.55, 20.85));
+    const hp = eBack(prog(t, 17.6, 18.0)); set($('s5t'), { o: clamp(hp), s: lerp(.5, 1, hp) * (1 + out * .3) });
+    [0, 1, 2, 3].forEach(i => { const q = eBack(prog(t, 18.0 + i * .3, 18.4 + i * .3)); set($('r' + i), { o: clamp(q * 2) * (1 - out), x: (1 - q) * -700 }); });
+    [0, 1].forEach(i => { const q = eElastic(prog(t, 19.5 + i * .2, 20.2 + i * .2)); set($('pay' + i), { o: clamp(q * 2) * (1 - out), s: q }); });
+    set($('s5p'), { o: prog(t, 19.4, 19.6) * (1 - out) });
+  }
+
+  // SCÈNE 6 — 20.8 → fin
+  { const a = prog(t, 20.75, 21.0); $('s6').style.opacity = a;
+    const lp = eBack(prog(t, 20.85, 21.3)); set($('s6logo'), { o: clamp(lp), s: lp });
+    const ap = eOut(prog(t, 21.1, 21.5)); set($('s6a'), { o: ap, y: (1 - ap) * 60 });
+    const bp = eElastic(prog(t, 21.5, 22.2)); set($('s6b'), { o: clamp(bp * 2), s: bp * (1 + .03 * Math.sin(t * 6)) });
+    const up = eBack(prog(t, 22.0, 22.4)); set($('s6url'), { o: clamp(up), s: up });
+    const n = Math.floor(clamp((t - 22.3) / 1.1) * URL_TXT.length); $('urltext').textContent = URL_TXT.slice(0, n) || '​';
+    $('caret').style.opacity = t < 23.6 ? (Math.floor(t * 3) % 2 ? 1 : .2) * (t > 22.2 ? 1 : 0) : 0;
+    const wp = eOut(prog(t, 23.3, 23.7)); set($('s6wa'), { o: wp, y: (1 - wp) * 60 });
+    const cp = eBack(prog(t, 23.8, 24.2)); set($('s6cta'), { o: clamp(cp), s: cp * (1 + .05 * Math.max(0, Math.sin(t * Math.PI / BEAT))) });
+    const pp = eOut(prog(t, 24.3, 24.7)); set($('s6pay'), { o: pp, y: (1 - pp) * 40 });
+    const xp = eOut(prog(t, 24.7, 25.2)); set($('s6x'), { o: xp, y: (1 - xp) * 40 });
+  }
+
+  $('cam').style.transform = `translate(${cam[0]}px,${cam[1]}px)`;
+  drawFx(t);
+}
+
+window.render = render;
+window.DURATION = 27;
+// Aperçu : video.html?t=8.5 (image fixe) ou video.html?play (lecture)
+const q = new URLSearchParams(location.search);
+document.fonts.ready.then(() => {
+  if (q.has('play')) { const t0 = performance.now(); const loop = () => { render(((performance.now() - t0) / 1000) % window.DURATION); requestAnimationFrame(loop); }; loop(); }
+  else render(parseFloat(q.get('t') || '0'));
+  window.READY = true;
+});
+</script>
+</body>
+</html>

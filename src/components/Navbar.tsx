@@ -3,11 +3,13 @@ import { useState, useEffect } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { getCart } from '@/lib/store';
+import { useChristmasSeason } from '@/lib/christmas';
 
 export default function Navbar() {
   const [cartCount, setCartCount] = useState(0);
   const [menuOpen, setMenuOpen] = useState(false);
   const pathname = usePathname();
+  const xmas = useChristmasSeason();
 
   useEffect(() => {
     const update = () => {
@@ -48,8 +50,18 @@ export default function Navbar() {
           fontFamily: 'var(--font-orbitron, Orbitron), sans-serif',
           fontWeight: 900, fontSize: 14, color: '#fff', letterSpacing: 1,
           boxShadow: '0 0 16px rgba(168,85,247,0.5)',
-          flexShrink: 0,
-        }}>MF</div>
+          flexShrink: 0, position: 'relative',
+        }}>
+          MF
+          {xmas && (
+            /* Bonnet de Père Noël */
+            <svg aria-hidden width="30" height="26" viewBox="0 0 30 26" style={{ position: 'absolute', top: -15, right: -12, transform: 'rotate(18deg)' }}>
+              <path d="M3 20 Q8 4 20 3 Q26 4 27 12 Q22 8 18 9 Q14 12 13 20 Z" fill="#e5384f" />
+              <rect x="1" y="18" width="16" height="6" rx="3" fill="#fff" />
+              <circle cx="27" cy="13" r="3.2" fill="#fff" />
+            </svg>
+          )}
+        </div>
         <span style={{
           fontFamily: 'var(--font-orbitron, Orbitron), sans-serif',
           fontWeight: 700, fontSize: 16, color: '#fff', letterSpacing: 2,

@@ -138,3 +138,41 @@ body {
   transition: border-color 0.2s;
 }
 .faq-item:hover { border-color: rgba(168,85,247,0.4); }
+
+/* ───── Noël ───── */
+@keyframes xmas-blink {
+  0%, 100% { opacity: 1; box-shadow: 0 0 10px 2px var(--bulb), 0 0 22px 4px var(--bulb); }
+  50% { opacity: 0.35; box-shadow: 0 0 2px 0 var(--bulb); }
+}
+.xmas-bulb {
+  width: 10px; height: 15px;
+  border-radius: 50% 50% 50% 50% / 40% 40% 60% 60%;
+  background: radial-gradient(circle at 35% 30%, #fff 0 12%, var(--bulb) 45%);
+  animation: xmas-blink 1.8s ease-in-out infinite;
+}
+.xmas-bulb::before {
+  content: ''; position: absolute; top: -4px; left: 2px;
+  width: 6px; height: 5px; border-radius: 2px; background: #3d4a3f;
+}
+@keyframes xmas-twinkle {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.45; }
+}
+.xmas-twinkle { animation: xmas-twinkle 2s ease-in-out infinite; }
+@keyframes xmas-star {
+  0%, 100% { transform: scale(1) rotate(0deg); }
+  50% { transform: scale(1.12) rotate(6deg); }
+}
+.xmas-star { transform-origin: 100px 56px; transform-box: view-box; animation: xmas-star 3s ease-in-out infinite; }
+.btn-xmas {
+  background: linear-gradient(135deg, #e5384f, #b3122c);
+  border-radius: 10px; color: #fff;
+  font-family: 'Orbitron', sans-serif; font-weight: 700;
+  letter-spacing: 2px; text-transform: uppercase;
+  box-shadow: 0 0 24px rgba(229,56,79,0.45);
+  transition: all 0.2s;
+}
+.btn-xmas:hover { box-shadow: 0 0 40px rgba(229,56,79,0.75); transform: translateY(-2px); }
+@media (prefers-reduced-motion: reduce) {
+  .xmas-bulb, .xmas-twinkle, .xmas-star { animation: none; }
+}

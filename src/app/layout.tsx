@@ -5,6 +5,7 @@ import Navbar from '@/components/Navbar';
 import Footer from '@/components/Footer';
 import WhatsAppButton from '@/components/WhatsAppButton';
 import PromoBanner from '@/components/PromoBanner';
+import ChristmasDecor from '@/components/ChristmasDecor';
 
 const orbitron = Orbitron({
   subsets: ['latin'],
@@ -46,6 +47,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           <main style={{ paddingTop: 'var(--promo-h, 0px)' }}>{children}</main>
           <Footer />
         </div>
+        <ChristmasDecor />
         <WhatsAppButton />
       </body>
     </html>
